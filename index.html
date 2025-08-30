@@ -1,0 +1,1277 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>"一"的变调学习与游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5', // 主色调：靛蓝色
+                        secondary: '#10B981', // 辅助色：绿色
+                        accent: '#F59E0B', // 强调色：琥珀色
+                        light: '#F3F4F6', // 浅色背景
+                        dark: '#1F2937', // 深色文本
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .btn-press {
+                transition: transform 0.1s ease;
+            }
+            .btn-press:active {
+                transform: scale(0.98);
+            }
+            .pulse-animation {
+                animation: pulse 1.5s infinite;
+            }
+            .wave-animation {
+                animation: wave 1s infinite ease-in-out;
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+            @keyframes wave {
+                0%, 100% { transform: scaleY(1); }
+                50% { transform: scaleY(0.6); }
+            }
+            .wave-bar {
+                display: inline-block;
+                width: 4px;
+                height: 20px;
+                margin: 0 2px;
+                background-color: currentColor;
+                border-radius: 2px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-teal-50 min-h-screen-screen text-dark font-sans">
+    <!-- 页面头部 -->
+    <header class="bg-white shadow-md sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center mb-4 md:mb-0">
+                <i class="fa fa-book text-primary text-3xl mr-3"></i>
+                <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-primary">
+                    "一"的变调学习馆
+                </h1>
+            </div>
+            <div class="flex space-x-2">
+                <button id="sound-toggle" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-volume-up text-dark"></i>
+                </button>
+                <button id="help-btn" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-question-circle text-dark"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 音频初始化提示 -->
+    <div id="audio-permission" class="fixed bottom-4 right-4 bg-primary text-white px-4 py-3 rounded-lg shadow-lg z-40 flex items-center hidden">
+        <i class="fa fa-volume-up mr-2"></i>
+        <span>点击启用音频功能以听取正确发音</span>
+        <button id="enable-audio" class="ml-3 bg-white text-primary px-2 py-1 rounded text-sm font-medium">
+            启用
+        </button>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 欢迎界面 -->
+        <section id="welcome-screen" class="py-12 text-center">
+            <div class="max-w-3xl mx-auto">
+                <div class="mb-8 animate-bounce inline-block">
+                    <span class="text-7xl font-bold text-primary">一</span>
+                </div>
+                <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-6 text-dark">探索"一"的奇妙变调</h2>
+                <p class="text-lg text-gray-600 mb-10 leading-relaxed">
+                    欢迎来到"一"的变调学习馆！在这里，你将通过有趣的互动学习和游戏，
+                    掌握汉语中"一"字在不同情况下的正确发音规则。
+                </p>
+                <div class="flex flex flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="learn-btn" class="btn-press bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full shadow-lg flex items-center justify-center">
+                        <i class="fa fa-graduation-cap mr-2"></i> 学习模式
+                    </button>
+                    <button id="game-btn" class="btn-press bg-accent hover:bg-accent/90 text-white font-bold py-3 px-8 rounded-full shadow-lg flex items-center justify-center">
+                        <i class="fa fa-gamepad mr-2"></i> 游戏模式
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 学习模式 -->
+        <section id="learn-mode" class="hidden">
+            <div class="mb-8 flex justify-between items-center">
+                <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-primary">
+                    <i class="fa fa-book mr-2"></i>学习"一"的变调规则
+                </h2>
+                <button id="back-from-learn" class="btn-press bg-gray-200 hover:bg-gray-300 text-dark font-medium py-2 px-4 rounded-full">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <p class="text-lg mb-6">
+                    "一"字的基本发音是第一声（阴平 yī），但在实际使用中，它的发音会根据后面的字的声调而变化。
+                    掌握"一"的变调规则，能让你的普通话更加标准流利。
+                </p>
+
+                <!-- 变调规则卡片 -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- 规则1 -->
+                    <div class="card-hover bg-blue-50 border-l-4 border-primary p-5 rounded-lg">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold mr-3">1</div>
+                            <h3 class="text-xl font-bold text-primary">单念或句尾</h3>
+                        </div>
+                        <p class="mb-3">当"一"单独使用或位于句子末尾时，读原调阴平（第一声）。</p>
+                        <div class="bg-white p-3 rounded shadow">
+                            <p class="font-medium">例子：</p>
+                            <ul class="list-disc list-inside ml-2 space-y-1">
+                                <li>一（yī）、二、三</li>
+                                <li>数一数，一共是一（yī）。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 规则2 -->
+                    <div class="card-hover bg-green-50 border-l-4 border-secondary p-5 rounded-lg">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold mr-3">2</div>
+                            <h3 class="text-xl font-bold text-secondary">在去声前</h3>
+                        </div>
+                        <p class="mb-3">当"一"后面跟的是第四声（去声）字时，"一"变读为第二声（阳平）。</p>
+                        <div class="bg-white p-3 rounded shadow">
+                            <p class="font-medium">例子：</p>
+                            <ul class="list-disc list-inside ml-2 space-y-1">
+                                <li>一（yí）个</li>
+                                <li>一（yí）样</li>
+                                <li>一（yí）定</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 规则3 -->
+                    <div class="card-hover bg-amber-50 border-l-4 border-accent p-5 rounded-lg">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center font-bold mr-3">3</div>
+                            <h3 class="text-xl font-bold text-accent">在非去声前</h3>
+                        </div>
+                        <p class="mb-3">当"一"后面跟的是第一、二、三声字时，"一"变读为第四声（去声）。</p>
+                        <div class="bg-white p-3 rounded shadow">
+                            <p class="font-medium">例子：</p>
+                            <ul class="list-disc list-inside ml-2 space-y-1">
+                                <li>一（yì）天（第一声前）</li>
+                                <li>一（yì）年（第二声前）</li>
+                                <li>一（yì）点（第三声前）</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 规则4 -->
+                    <div class="card-hover bg-purple-50 border-l-4 border-purple-500 p-5 rounded-lg">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 rounded-full bg-purple-500 text-white flex items-center justify-center font-bold mr-3">4</div>
+                            <h3 class="text-xl font-bold text-purple-500">重叠动词中间</h3>
+                        </div>
+                        <p class="mb-3">当"一"位于重叠动词中间时，读轻声。</p>
+                        <div class="bg-white p-3 rounded shadow">
+                            <p class="font-medium">例子：</p>
+                            <ul class="list-disc list-inside ml-2 space-y-1">
+                                <li>看一看（kan yi kan）</li>
+                                <li>听一听（ting yi ting）</li>
+                                <li>想一想（xiang yi xiang）</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互动练习 -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h3 class="text-xl font-bold mb-4 text-center">互动练习</h3>
+                <p class="text-center mb-6 text-gray-600">点击下方词语，听取正确发音并跟读练习</p>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+                    <!-- 互动练习卡片 -->
+                    <div class="pronunciation-card bg-white border border-blue-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-blue-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一</span>
+                            <span class="text-sm text-gray-600">单念</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-primary font-medium">yī</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center" data-word="一" data-pronunciation="yī">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-green-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-green-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一块</span>
+                            <span class="text-sm text-gray-600">去声前</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-secondary font-medium">yí kuài</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center" data-word="一块" data-pronunciation="yí">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-amber-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-amber-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一天</span>
+                            <span class="text-sm text-gray-600">阴平前</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-accent font-medium">yì tiān</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center" data-word="一天" data-pronunciation="yì">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-purple-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-purple-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">看一看</span>
+                            <span class="text-sm text-gray-600">重叠动词中间</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-purple-600 font-medium">kàn yi kàn</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center" data-word="看一看" data-pronunciation="yi">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-teal-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-teal-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一起</span>
+                            <span class="text-sm text-gray-600">第三声前</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-teal-600 font-medium">yì qǐ</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-teal-600 text-white flex items-center justify-center" data-word="一起" data-pronunciation="yì">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-pink-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-pink-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一会儿</span>
+                            <span class="text-sm text-gray-600">去声前</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-pink-600 font-medium">yí huìr</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-pink-600 text-white flex items-center justify-center" data-word="一会儿" data-pronunciation="yí">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-indigo-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-indigo-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">一件</span>
+                            <span class="text-sm text-gray-600">去声前</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-indigo-600 font-medium">yí jiàn</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center" data-word="一件" data-pronunciation="yí">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+
+                    <div class="pronunciation-card bg-white border border-blue-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-blue-50 p-4 text-center">
+                            <span class="block font-bold text-xl mb-1">唯一</span>
+                            <span class="text-sm text-gray-600">单念情况</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 flex items-center justify-between">
+                            <div class="text-primary font-medium">wéi yī</div>
+                            <button class="pronunciation-btn btn-press w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center" data-word="唯一" data-pronunciation="yī">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                        </div>
+                        <div class="audio-visualizer h-4 flex items-end justify-center px-2 hidden">
+                            <span class="wave-bar wave-animation" style="animation-delay: 0ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 100ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 200ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 300ms;"></span>
+                            <span class="wave-bar wave-animation" style="animation-delay: 400ms;"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏模式选择 -->
+        <section id="game-select" class="hidden">
+            <div class="mb-8 flex justify-between items-center">
+                <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-primary">
+                    <i class="fa fa-gamepad mr-2"></i>选择游戏难度
+                </h2>
+                <button id="back-from-select" class="btn-press bg-gray-200 hover:bg-gray-300 text-dark font-medium py-2 px-4 rounded-full">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                <!-- 容易关卡 -->
+                <div class="card-hover bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="h-48 bg-blue-100 flex items-center justify-center">
+                        <i class="fa fa-smile-o text-8xl text-primary/70"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-primary mb-2">容易关卡</h3>
+                        <p class="text-gray-600 mb-4">适合初学者的基础练习，从简单的词语中学习"一"的变调规则。</p>
+                        <ul class="list-disc list-inside text-gray-600 mb-6 space-y-1">
+                            <li>单个词语识别</li>
+                            <li>提供拼音提示</li>
+                            <li>共10个问题</li>
+                        </ul>
+                        <button id="easy-game-btn" class="btn-press w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-4 rounded-lg">
+                            开始游戏 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 困难关卡 -->
+                <div class="card-hover bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="h-48 bg-red-100 flex items-center justify-center">
+                        <i class="fa fa-star text-8xl text-red-500/70"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-red-500 mb-2">困难关卡</h3>
+                        <p class="text-gray-600 mb-4">挑战你的变调掌握能力，在句子语境中判断"一"的正确发音。</p>
+                        <ul class="list-disc list-inside text-gray-600 mb-6 space-y-1">
+                            <li>完整句子识别</li>
+                            <li>无拼音提示</li>
+                            <li>共15个问题</li>
+                        </ul>
+                        <button id="hard-game-btn" class="btn-press w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg">
+                            开始挑战 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏界面 -->
+        <section id="game-mode" class="hidden">
+            <div class="mb-6 flex justify-between items-center">
+                <button id="back-from-game" class="btn-press bg-gray-200 hover:bg-gray-300 text-dark font-medium py-2 px-4 rounded-full">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回
+                </button>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white px-4 py-2 rounded-full shadow flex items-center">
+                        <i class="fa fa-trophy text-accent mr-2"></i>
+                        <span id="score-display" class="font-bold">得分: 0</span>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-full shadow flex items-center">
+                        <i class="fa fa-question-circle text-primary mr-2"></i>
+                        <span id="progress-display" class="font-bold">1/10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-6">
+                <h3 id="game-level-title" class="text-xl font-bold mb-6 text-center">容易关卡</h3>
+                
+                <div id="question-container" class="mb-8">
+                    <div class="text-center mb-6">
+                        <p id="question-text" class="text-2xl md:text-3xl font-bold mb-2">一块</p>
+                        <p id="question-hint" class="text-gray-500 italic">提示："块"是第四声</p>
+                        <button id="question-pronunciation" class="mt-4 text-primary hover:text-primary/80 flex items-center justify-center mx-auto">
+                            <i class="fa fa-volume-up mr-1"></i> 听取发音
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                        <button class="answer-btn btn-press bg-blue-100 hover:bg-blue-200 text-lg py-4 px-2 rounded-xl font-medium transition-colors" data-answer="yī">
+                            yī
+                        </button>
+                        <button class="answer-btn btn-press bg-green-100 hover:bg-green-200 text-lg py-4 px-2 rounded-xl font-medium transition-colors" data-answer="yí">
+                            yí
+                        </button>
+                        <button class="answer-btn btn-press bg-amber-100 hover:bg-amber-200 text-lg py-4 px-2 rounded-xl font-medium transition-colors" data-answer="yì">
+                            yì
+                        </button>
+                        <button class="answer-btn btn-press bg-purple-100 hover:bg-purple-200 text-lg py-4 px-2 rounded-xl font-medium transition-colors" data-answer="yi">
+                            yi (轻声)
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="feedback-container" class="hidden text-center py-6 rounded-xl mb-6">
+                    <div id="correct-feedback" class="hidden">
+                        <div class="text-5xl mb-4">
+                            <i class="fa fa-check-circle text-green-500"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-green-500 mb-2">正确！</h4>
+                        <p id="correct-explanation" class="text-gray-600">
+                            "一"在第四声"块"前变读为第二声yí。
+                        </p>
+                    </div>
+                    
+                    <div id="wrong-feedback" class="hidden">
+                        <div class="text-5xl mb-4">
+                            <i class="fa fa-times-circle text-red-500"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-red-500 mb-2">答错了</h4>
+                        <p class="text-gray-600 mb-2">正确答案是：<span id="correct-answer" class="font-bold text-primary">yí</span></p>
+                        <p id="wrong-explanation" class="text-gray-600">
+                            "一"在第四声"块"前应变读为第二声yí。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button id="next-question-btn" class="btn-press hidden bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                        下一题 <i class="fa fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏结束界面 -->
+        <section id="game-result" class="hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8 text-center">
+                <div class="text-6xl mb-6">
+                    <i id="result-icon" class="fa fa-trophy text-accent"></i>
+                </div>
+                
+                <h2 class="text-2xl font-bold mb-2">游戏结束！</h2>
+                <p id="result-level" class="text-gray-600 mb-6">你完成了容易关卡的挑战</p>
+                
+                <div class="bg-gray-100 rounded-xl p-6 mb-8">
+                    <p class="text-gray-600 mb-2">你的得分</p>
+                    <p id="final-score" class="text-5xl font-bold text-primary">80分</p>
+                </div>
+                
+                <div id="result-message" class="mb-8 text-gray-600">
+                    很棒！你已经掌握了"一"的基本变调规则。
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="play-again-btn" class="btn-press bg-accent hover:bg-accent/90 text-white font-bold py-3 px-6 rounded-full shadow-lg">
+                        再玩一次
+                    </button>
+                    <button id="change-level-btn" class="btn-press bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-full shadow-lg">
+                        更换关卡
+                    </button>
+                    <button id="back-to-main-btn" class="btn-press bg-gray-200 hover:bg-gray-300 text-dark font-bold py-3 px-6 rounded-full shadow-lg">
+                        返回主页
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 帮助模态框 -->
+        <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-primary">学习帮助</h3>
+                    <button id="close-help" class="text-gray-500 hover:text-gray-700">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="mb-6 text-gray-600 space-y-4">
+                    <p><strong>学习模式：</strong>了解"一"的变调规则，点击词语旁的喇叭图标可以听到正确发音，便于跟读练习。</p>
+                    <p><strong>游戏模式：</strong>通过答题检验学习成果，有容易和困难两个难度级别。</p>
+                    <p><strong>音频问题：</strong>如果听不到声音，请点击页面右下角的音频启用按钮。</p>
+                </div>
+                <button id="got-it-btn" class="btn-press w-full bg-primary hover:bg-primary/90 text-white font-bold py-2 px-4 rounded-lg">
+                    明白了
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">"一"的变调学习馆 © 2023</p>
+            <p class="text-gray-400 text-sm">通过互动游戏轻松掌握汉语发音规则</p>
+        </div>
+    </footer>
+
+    <script>
+        // 游戏数据 - 容易关卡（已将"一块"设置为题目）
+        const easyQuestions = [
+            {
+                text: "一块",
+                pinyin: "yí kuài",
+                hint: "提示：\"块\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"块\"前变读为第二声yí。"
+            },
+            {
+                text: "一 个",
+                pinyin: "yí gè",
+                hint: "提示：\"个\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"个\"前变读为第二声yí。"
+            },
+            {
+                text: "一 天",
+                pinyin: "yì tiān",
+                hint: "提示：\"天\"是第一声",
+                correctAnswer: "yì",
+                explanation: "\"一\"在第一声\"天\"前变读为第四声yì。"
+            },
+            {
+                text: "一 年",
+                pinyin: "yì nián",
+                hint: "提示：\"年\"是第二声",
+                correctAnswer: "yì",
+                explanation: "\"一\"在第二声\"年\"前变读为第四声yì。"
+            },
+            {
+                text: "一 点",
+                pinyin: "yì diǎn",
+                hint: "提示：\"点\"是第三声",
+                correctAnswer: "yì",
+                explanation: "\"一\"在第三声\"点\"前变读为第四声yì。"
+            },
+            {
+                text: "一",
+                pinyin: "yī",
+                hint: "提示：单独使用",
+                correctAnswer: "yī",
+                explanation: "\"一\"单独使用时读原调第一声yī。"
+            },
+            {
+                text: "看一看",
+                pinyin: "kàn yi kàn",
+                hint: "提示：重叠动词中间",
+                correctAnswer: "yi",
+                explanation: "\"一\"在重叠动词中间时读轻声yi。"
+            },
+            {
+                text: "一 样",
+                pinyin: "yí yàng",
+                hint: "提示：\"样\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"样\"前变读为第二声yí。"
+            },
+            {
+                text: "一 定",
+                pinyin: "yí dìng",
+                hint: "提示：\"定\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"定\"前变读为第二声yí。"
+            },
+            {
+                text: "听一听",
+                pinyin: "tīng yi tīng",
+                hint: "提示：重叠动词中间",
+                correctAnswer: "yi",
+                explanation: "\"一\"在重叠动词中间时读轻声yi。"
+            },
+            {
+                text: "一 起",
+                pinyin: "yì qǐ",
+                hint: "提示：\"起\"是第三声",
+                correctAnswer: "yì",
+                explanation: "\"一\"在第三声\"起\"前变读为第四声yì。"
+            },
+            {
+                text: "一会儿",
+                pinyin: "yí huìr",
+                hint: "提示：\"会\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"会\"前变读为第二声yí。"
+            },
+            {
+                text: "一 件",
+                pinyin: "yí jiàn",
+                hint: "提示：\"件\"是第四声",
+                correctAnswer: "yí",
+                explanation: "\"一\"在第四声\"件\"前变读为第二声yí。"
+            },
+            {
+                text: "唯一",
+                pinyin: "wéi yī",
+                hint: "提示：单念情况",
+                correctAnswer: "yī",
+                explanation: "\"一\"在\"唯一\"中保持原调第一声yī。"
+            }
+        ];
+
+        // 游戏数据 - 困难关卡
+        const hardQuestions = [
+            {
+                text: "他一天能完成很多工作。",
+                pinyin: "tā yì tiān néng wánchéng hěnduō gōngzuò。",
+                hint: "",
+                correctAnswer: "yì",
+                explanation: "句中\"一\"在第一声\"天\"前变读为第四声yì。"
+            },
+            {
+                text: "请稍等，我去看一看。",
+                pinyin: "qǐng shāoděng，wǒ qù kàn yi kàn。",
+                hint: "",
+                correctAnswer: "yi",
+                explanation: "句中\"一\"在重叠动词中间读轻声yi。"
+            },
+            {
+                text: "这是一个非常重要的决定。",
+                pinyin: "zhè shì yí gè fēicháng zhòngyào de juédìng。",
+                hint: "",
+                correctAnswer: "yí",
+                explanation: "句中\"一\"在第四声\"个\"前变读为第二声yí。"
+            },
+            {
+                text: "他一岁的时候就会说话了。",
+                pinyin: "tā yī suì de shíhou jiù huì shuōhuà le。",
+                hint: "",
+                correctAnswer: "yī",
+                explanation: "句中\"一\"单独用于表示年龄，读原调第一声yī。"
+            },
+            {
+                text: "我有一年没见到他了。",
+                pinyin: "wǒ yǒu yì nián méi jiàndào tā le。",
+                hint: "",
+                correctAnswer: "yì",
+                explanation: "句中\"一\"在第二声\"年\"前变读为第四声yì。"
+            },
+            {
+                text: "请你把书一页一页地翻开。",
+                pinyin: "qǐng nǐ bǎ shū yí yè yí yè de fānkāi。",
+                hint: "",
+                correctAnswer: "yí",
+                explanation: "句中第一个\"一\"在第四声\"页\"前变读为第二声yí。"
+            },
+            {
+                text: "他是我们班的第一名。",
+                pinyin: "tā shì wǒmen bān de dì yī míng。",
+                hint: "",
+                correctAnswer: "yī",
+                explanation: "句中\"一\"用于序数词，读原调第一声yī。"
+            },
+            {
+                text: "你能不能再想一想这个问题？",
+                pinyin: "nǐ néng bù néng zài xiǎng yi xiǎng zhège wèntí？",
+                hint: "",
+                correctAnswer: "yi",
+                explanation: "句中\"一\"在重叠动词中间读轻声yi。"
+            },
+            {
+                text: "这一条路一直通到山顶。",
+                pinyin: "zhè yì tiáo lù yīzhí tōng dào shāndǐng。",
+                hint: "",
+                correctAnswer: "yì",
+                explanation: "句中第一个\"一\"在第二声\"条\"前变读为第四声yì。"
+            },
+            {
+                text: "他一次也没有迟到过。",
+                pinyin: "tā yí cì yě méiyǒu chídào guò。",
+                hint: "",
+                correctAnswer: "yí",
+                explanation: "句中\"一\"在第四声\"次\"前变读为第二声yí。"
+            },
+            {
+                text: "让我们一起努力学习吧！",
+                pinyin: "ràng wǒmen yì qǐ nǔlì xuéxí ba！",
+                hint: "",
+                correctAnswer: "yì",
+                explanation: "句中\"一\"在第三声\"起\"前变读为第四声yì。"
+            },
+            {
+                text: "这是我第一次来到这个城市。",
+                pinyin: "zhè shì wǒ dì yī cì lái dào zhège chéngshì。",
+                hint: "",
+                correctAnswer: "yī",
+                explanation: "句中\"一\"用于序数词，读原调第一声yī。"
+            },
+            {
+                text: "他切了一块蛋糕给妹妹。",
+                pinyin: "tā qiē le yí kuài dàn gāo gěi mèimei。",
+                hint: "",
+                correctAnswer: "yí",
+                explanation: "句中\"一\"在第四声\"块\"前变读为第二声yí。"
+            },
+            {
+                text: "请你说一说这个故事的结局。",
+                pinyin: "qǐng nǐ shuō yi shuō zhège gùshi de jiéjú。",
+                hint: "",
+                correctAnswer: "yi",
+                explanation: "句中\"一\"在重叠动词中间读轻声yi。"
+            },
+            {
+                text: "这是解决问题的唯一方法。",
+                pinyin: "zhè shì jiějué wèntí de wéi yī fāngfǎ。",
+                hint: "",
+                correctAnswer: "yī",
+                explanation: "句中\"一\"在\"唯一\"中保持原调第一声yī。"
+            }
+        ];
+
+        // 全局变量
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let currentLevel = "easy";
+        let currentQuestions = [];
+        let soundEnabled = true;
+        let audioCtx = null;
+        let audioInitialized = false;
+
+        // DOM 元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const learnMode = document.getElementById('learn-mode');
+        const gameSelect = document.getElementById('game-select');
+        const gameMode = document.getElementById('game-mode');
+        const gameResult = document.getElementById('game-result');
+        const helpModal = document.getElementById('help-modal');
+        const audioPermission = document.getElementById('audio-permission');
+        const questionPronunciation = document.getElementById('question-pronunciation');
+
+        // 初始化音频
+        function initAudio() {
+            try {
+                window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                audioInitialized = true;
+                audioPermission.classList.add('hidden');
+                return true;
+            } catch (e) {
+                console.error('Web Audio API is not supported in this browser');
+                return false;
+            }
+        }
+
+        // 检查并请求音频权限
+        function checkAudioPermission() {
+            if (!audioInitialized) {
+                audioPermission.classList.remove('hidden');
+                return false;
+            }
+            
+            // 检查音频上下文状态
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return true;
+        }
+
+        // 学习模式按钮
+        document.getElementById('learn-btn').addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            learnMode.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        document.getElementById('back-from-learn').addEventListener('click', () => {
+            learnMode.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        // 游戏模式选择按钮
+        document.getElementById('game-btn').addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            gameSelect.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        document.getElementById('back-from-select').addEventListener('click', () => {
+            gameSelect.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        // 难度选择按钮
+        document.getElementById('easy-game-btn').addEventListener('click', () => {
+            startGame('easy');
+        });
+
+        document.getElementById('hard-game-btn').addEventListener('click', () => {
+            startGame('hard');
+        });
+
+        // 游戏界面按钮
+        document.getElementById('back-from-game').addEventListener('click', () => {
+            gameMode.classList.add('hidden');
+            gameSelect.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        // 问题发音按钮
+        questionPronunciation.addEventListener('click', () => {
+            if (currentQuestions.length > 0 && currentQuestionIndex < currentQuestions.length) {
+                const question = currentQuestions[currentQuestionIndex];
+                playSound(question.correctAnswer);
+            }
+        });
+
+        // 答案按钮事件委托
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedAnswer = this.getAttribute('data-answer');
+                checkAnswer(selectedAnswer);
+            });
+        });
+
+        // 下一题按钮
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                showQuestion(currentQuestionIndex);
+            } else {
+                endGame();
+            }
+            playSound('transition');
+        });
+
+        // 游戏结果界面按钮
+        document.getElementById('play-again-btn').addEventListener('click', () => {
+            startGame(currentLevel);
+        });
+
+        document.getElementById('change-level-btn').addEventListener('click', () => {
+            gameResult.classList.add('hidden');
+            gameSelect.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        document.getElementById('back-to-main-btn').addEventListener('click', () => {
+            gameResult.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            playSound('transition');
+        });
+
+        // 帮助按钮
+        document.getElementById('help-btn').addEventListener('click', () => {
+            helpModal.classList.remove('hidden');
+            helpModal.classList.add('flex');
+        });
+
+        document.getElementById('close-help').addEventListener('click', closeHelpModal);
+        document.getElementById('got-it-btn').addEventListener('click', closeHelpModal);
+
+        function closeHelpModal() {
+            helpModal.classList.add('hidden');
+            helpModal.classList.remove('flex');
+            playSound('select');
+        }
+
+        // 声音开关
+        document.getElementById('sound-toggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            const icon = this.querySelector('i');
+            if (soundEnabled) {
+                icon.classList.remove('fa-volume-off');
+                icon.classList.add('fa-volume-up');
+                playSound('select');
+            } else {
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-volume-off');
+            }
+        });
+
+        // 启用音频按钮
+        document.getElementById('enable-audio').addEventListener('click', function() {
+            initAudio();
+            playSound('select');
+        });
+
+        // 发音按钮
+        document.querySelectorAll('.pronunciation-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 获取卡片元素和音频可视化元素
+                const card = this.closest('.pronunciation-card');
+                const visualizer = card.querySelector('.audio-visualizer');
+                const word = this.getAttribute('data-word');
+                const pronunciation = this.getAttribute('data-pronunciation');
+                
+                // 检查音频是否初始化
+                if (!audioInitialized) {
+                    initAudio();
+                    return;
+                }
+                
+                // 检查音频权限
+                if (!checkAudioPermission()) {
+                    return;
+                }
+                
+                // 显示音频可视化
+                visualizer.classList.remove('hidden');
+                
+                // 播放发音
+                playSound(pronunciation, () => {
+                    // 播放结束后隐藏可视化效果
+                    visualizer.classList.add('hidden');
+                });
+                
+                // 按钮状态变化
+                const icon = this.querySelector('i');
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-volume-down');
+                
+                this.classList.add('scale-90');
+                
+                // 恢复按钮状态
+                setTimeout(() => {
+                    icon.classList.remove('fa-volume-down');
+                    icon.classList.add('fa-volume-up');
+                    this.classList.remove('scale-90');
+                }, 1000);
+            });
+        });
+
+        // 开始游戏
+        function startGame(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // 根据难度选择问题
+            currentQuestions = level === 'easy' ? easyQuestions : hardQuestions;
+            
+            // 更新界面
+            gameSelect.classList.add('hidden');
+            gameMode.classList.remove('hidden');
+            document.getElementById('score-display').textContent = `得分: ${score}`;
+            document.getElementById('game-level-title').textContent = level === 'easy' ? '容易关卡' : '困难关卡';
+            
+            // 显示第一个问题
+            showQuestion(0);
+            playSound('start');
+        }
+
+        // 显示问题
+        function showQuestion(index) {
+            const question = currentQuestions[index];
+            document.getElementById('question-text').textContent = question.text;
+            document.getElementById('question-hint').textContent = question.hint;
+            
+            // 更新进度
+            document.getElementById('progress-display').textContent = `${index + 1}/${currentQuestions.length}`;
+            
+            // 重置答案按钮和反馈
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-green-500', 'bg-red-500', 'text-white');
+            });
+            
+            document.getElementById('feedback-container').classList.add('hidden');
+            document.getElementById('next-question-btn').classList.add('hidden');
+        }
+
+        // 检查答案
+        function checkAnswer(selectedAnswer) {
+            const question = currentQuestions[currentQuestionIndex];
+            let isCorrect = selectedAnswer === question.correctAnswer;
+            
+            // 禁用所有答案按钮
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                
+                // 高亮正确答案
+                if (btn.getAttribute('data-answer') === question.correctAnswer) {
+                    btn.classList.add('bg-green-500', 'text-white');
+                }
+                
+                // 高亮选中的答案
+                if (btn.getAttribute('data-answer') === selectedAnswer) {
+                    if (!isCorrect) {
+                        btn.classList.add('bg-red-500', 'text-white');
+                    }
+                }
+            });
+            
+            // 显示反馈
+            document.getElementById('feedback-container').classList.remove('hidden');
+            
+            if (isCorrect) {
+                // 正确反馈
+                document.getElementById('correct-feedback').classList.remove('hidden');
+                document.getElementById('wrong-feedback').classList.add('hidden');
+                document.getElementById('correct-explanation').textContent = question.explanation;
+                
+                // 增加分数
+                score += 10;
+                document.getElementById('score-display').textContent = `得分: ${score}`;
+                
+                playSound('correct');
+            } else {
+                // 错误反馈
+                document.getElementById('correct-feedback').classList.add('hidden');
+                document.getElementById('wrong-feedback').classList.remove('hidden');
+                document.getElementById('correct-answer').textContent = question.correctAnswer;
+                document.getElementById('wrong-explanation').textContent = question.explanation;
+                
+                // 播放正确发音帮助学习
+                playSound(question.correctAnswer);
+            }
+            
+            // 显示下一题按钮
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+
+        // 结束游戏
+        function endGame() {
+            gameMode.classList.add('hidden');
+            gameResult.classList.remove('hidden');
+            
+            // 更新结果信息
+            document.getElementById('final-score').textContent = `${score}分`;
+            document.getElementById('result-level').textContent = 
+                currentLevel === 'easy' ? '你完成了容易关卡的挑战' : '你完成了困难关卡的挑战';
+            
+            // 根据得分显示不同信息和图标
+            const resultIcon = document.getElementById('result-icon');
+            const resultMessage = document.getElementById('result-message');
+            
+            if (score === currentQuestions.length * 10) {
+                resultIcon.className = 'fa fa-trophy text-yellow-500';
+                resultMessage.textContent = '太棒了！你完全掌握了"一"的变调规则，可以挑战更高难度了！';
+                playSound('success');
+            } else if (score >= currentQuestions.length * 6) {
+                resultIcon.className = 'fa fa-star text-green-500';
+                resultMessage.textContent = '做得很好！你已经基本掌握了"一"的变调规则，继续努力！';
+                playSound('success');
+            } else {
+                resultIcon.className = 'fa fa-thumbs-up text-blue-500';
+                resultMessage.textContent = '继续加油！多练习几次，你会更好地掌握"一"的变调规则。';
+                playSound('complete');
+            }
+        }
+
+        // 播放声音
+        function playSound(type, onComplete) {
+            if (!soundEnabled) {
+                if (onComplete) onComplete();
+                return;
+            }
+            
+            // 确保音频上下文已初始化
+            if (!audioInitialized) {
+                if (!initAudio()) {
+                    if (onComplete) onComplete();
+                    return;
+                }
+            }
+            
+            // 检查并恢复音频上下文
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => {
+                    playSound(type, onComplete);
+                });
+                return;
+            }
+            
+            // 创建音频节点
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            const filterNode = audioCtx.createBiquadFilter();
+            
+            // 配置滤波器使声音更自然
+            filterNode.type = 'lowpass';
+            filterNode.frequency.value = 3000;
+            
+            oscillator.connect(filterNode);
+            filterNode.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            // 设置音量
+            gainNode.gain.value = 0.1;
+            
+            // 发音时长
+            let duration = 0.8;
+            
+            // 根据类型设置不同的声音参数
+            switch(type) {
+                case 'yī': // 第一声 - 高平调
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime); // E5
+                    duration = 1.0;
+                    break;
+                    
+                case 'yí': // 第二声 - 升调
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    oscillator.frequency.linearRampToValueAtTime(698.46, audioCtx.currentTime + duration); // 升到F5
+                    break;
+                    
+                case 'yì': // 第四声 - 降调
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(698.46, audioCtx.currentTime); // F5
+                    oscillator.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + duration); // 降到A4
+                    break;
+                    
+                case 'yi': // 轻声 - 低平调
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                    gainNode.gain.value = 0.05; // 音量较低
+                    duration = 0.6;
+                    break;
+                    
+                case 'correct': // 正确提示音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.15); // G5
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    duration = 0.5;
+                    break;
+                    
+                case 'wrong': // 错误提示音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(330, audioCtx.currentTime); // E4
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    duration = 0.5;
+                    break;
+                    
+                case 'start': // 游戏开始音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(330, audioCtx.currentTime); // E4
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime + 0.15); // A4
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.3); // C5
+                    duration = 0.5;
+                    break;
+                    
+                case 'success': // 成功完成音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.4); // G5
+                    oscillator.frequency.setValueAtTime(1046.5, audioCtx.currentTime + 0.6); // C6
+                    duration = 1.0;
+                    break;
+                    
+                case 'complete': // 完成音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime); // E5
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.2); // C5
+                    duration = 0.6;
+                    break;
+                    
+                case 'select': // 选择音
+                case 'transition': // 过渡音
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                    duration = 0.2;
+                    break;
+            }
+            
+            // 开始播放
+            oscillator.start();
+            
+            // 设定停止时间
+            const stopTime = audioCtx.currentTime + duration;
+            oscillator.stop(stopTime);
+            
+            // 播放结束回调
+            oscillator.onended = function() {
+                if (onComplete) {
+                    onComplete();
+                }
+            };
+        }
+
+        // 页面滚动效果
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 10) {
+                header.classList.add('py-2');
+                header.classList.remove('py-4');
+            } else {
+                header.classList.add('py-4');
+                header.classList.remove('py-2');
+            }
+        });
+
+        // 页面加载时显示音频提示
+        window.addEventListener('load', () => {
+            audioPermission.classList.remove('hidden');
+        });
+    </script>
+
+
+    </body></html>
+    
